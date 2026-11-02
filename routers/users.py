@@ -6,6 +6,7 @@ router = APIRouter(prefix="/users", tags=["Users"])
 
 @router.get("/verifier-email")
 def verifier_disponibilite_email(email: str):
+    """Vérifie si un email est disponible pour l'inscription."""
     est_disponible = verifier_email(email)
     return {
         "email": email,
@@ -15,6 +16,7 @@ def verifier_disponibilite_email(email: str):
 
 @router.post("/", status_code=status.HTTP_201_CREATED, response_model=UserResponse)
 def enregister(user: UserCreate):
+    """Crée un nouvel utilisateur."""
     try:
         utilisateur = creer_utilisateur(user)
         return utilisateur

@@ -8,12 +8,12 @@ class UserCreate(BaseModel):
     password: str = Field(examples=["motdepasse"])
     bio: str | None = Field(default=None, examples=["J'aime voyager"])
 
-
 class UserResponse(BaseModel):
     name: str
     email: EmailStr
     age: int
     bio: str | None = None
+    role: str
 
 
 class UserLogin(BaseModel):

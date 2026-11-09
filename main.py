@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 from routers.users import router as users_router
 from routers.auth import router as auth_router
+from routers.admin import router as admin_router
 
 description = """
 API pour une application de rencontre.
@@ -42,3 +43,4 @@ app = FastAPI(
 
 app.include_router(users_router)
 app.include_router(auth_router)
+app.include_router(admin_router)

@@ -2,10 +2,10 @@ from pydantic import BaseModel, EmailStr, Field
 
 
 class UserCreate(BaseModel):
-    name: str = Field(examples=["Marie"])
-    email: EmailStr = Field(examples=["marie@example.com"])
-    age: int = Field(ge=18, examples=[25])
-    password: str = Field(examples=["motdepasse"])
+    name: str 
+    email: EmailStr 
+    age: int = Field(ge=18)
+    password: str 
     bio: str | None = Field(default=None, examples=["J'aime voyager"])
 
 class UserResponse(BaseModel):

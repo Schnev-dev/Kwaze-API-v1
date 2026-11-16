@@ -22,3 +22,7 @@ Thumbs.db
 # Testing & logs
 .pytest_cache/
 *.log
+
+# Temporary files
+nul
+users.json

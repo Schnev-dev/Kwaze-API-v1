@@ -18,6 +18,7 @@ env/
 .idea/
 .DS_Store
 Thumbs.db
+.devin/
 
 # Testing & logs
 .pytest_cache/

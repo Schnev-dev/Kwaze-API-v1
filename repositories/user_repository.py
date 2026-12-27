@@ -1,29 +1,15 @@
-import json
-import os
-
-FICHIER_UTILISATEURS = os.path.join(os.path.dirname(__file__), "..", "users.json")
-
-
-def _charger_utilisateurs() -> dict:
-    if not os.path.exists(FICHIER_UTILISATEURS):
-        return {}
-    with open(FICHIER_UTILISATEURS, "r", encoding="utf-8") as f:
-        return json.load(f)
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+from models.user import User
 
 
-def _sauvegarder_utilisateurs(utilisateurs: dict):
-    with open(FICHIER_UTILISATEURS, "w", encoding="utf-8") as f:
-        json.dump(utilisateurs, f, ensure_ascii=False, indent=2)
+def chercher_par_email(db: Session, email: str) -> User | None:
+    statement = select(User).where(User.email == email)
+    return db.scalar(statement)
 
 
-utilisateurs: dict[str, dict] = _charger_utilisateurs()
-
-
-def chercher_par_email(email: str):
-    return utilisateurs.get(email)
-
-
-def enregistrer_utilisateur(user: dict):
-    utilisateurs[user["email"]] = user
-    _sauvegarder_utilisateurs(utilisateurs)
+def enregistrer_utilisateur(db: Session, user: User) -> User:
+    db.add(user)
+    db.flush()
     return user
+

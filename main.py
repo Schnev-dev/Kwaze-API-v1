@@ -1,16 +1,26 @@
 from fastapi import FastAPI
+import models
+from exceptions.handlers import register_exception_handlers
 from routers.users import router as users_router
 from routers.auth import router as auth_router
 from routers.admin import router as admin_router
 
+import os
+
+from dotenv import load_dotenv
+from starlette.middleware.sessions import SessionMiddleware
+load_dotenv()
+
 description = """
-API pour une application de rencontre.
+API for a dating app.
 
-## Utilisateurs
-Inscription et vérification de disponibilité d'email.
+Users
+Registration and email availability verification.
 
-## Authentification
-Connexion et émission de tokens JWT.
+Authentication
+Login and JWT token issuance.
+Access to protected routes with valid tokens.
+Protected routes require a valid JWT token in the Authorization header.
 """
 
 tags_metadata = [
@@ -26,7 +36,7 @@ tags_metadata = [
 
 app = FastAPI(
     title="Kwaze API",
-    description=description,
+    description="API for a dating app",
     version="1.0.0",
     contact={
         "name": "Kwaze",
@@ -40,6 +50,17 @@ app = FastAPI(
     terms_of_service="https://kwaze.com/terms",
     openapi_tags=tags_metadata,
 )
+
+app.add_middleware(
+    SessionMiddleware,
+    secret_key=os.environ["SESSION_SECRET_KEY"],
+    session_cookie="kwaze_session",
+    max_age=600,
+    same_site="lax",
+    https_only=False,
+)
+
+register_exception_handlers(app)
 
 app.include_router(users_router)
 app.include_router(auth_router)

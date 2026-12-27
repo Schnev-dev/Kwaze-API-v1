@@ -2,6 +2,12 @@ from sqlalchemy import String, Integer, CheckConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 from database import Base
 
+from typing import TYPE_CHECKING
+from sqlalchemy.orm import relationship
+
+if TYPE_CHECKING:
+    from models.auth_identity import AuthIdentity
+
 
 class User(Base):
     __tablename__ = "users"
@@ -24,10 +30,17 @@ class User(Base):
 
     bio: Mapped[str | None] = mapped_column(String(500), nullable=True)
 
-    password_hash: Mapped[str] = mapped_column(
-        String(255), nullable=False
+    password_hash: Mapped[str | None] = mapped_column(
+        String(255), nullable=True
     )
 
     role: Mapped[str] = mapped_column(
         String(20), default="user", nullable=False
+    )
+
+    auth_identities: Mapped[list["AuthIdentity"]] = relationship(
+        "AuthIdentity", 
+        back_populates="user",
+        cascade="all, delete-orphan",
+        passive_deletes=True
     )

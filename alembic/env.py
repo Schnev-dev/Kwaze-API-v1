@@ -5,6 +5,7 @@ from sqlalchemy import pool
 
 from database import Base, engine, DATABASE_URL
 from models.user import User
+from models.auth_identity import AuthIdentity
 
 from alembic import context
 

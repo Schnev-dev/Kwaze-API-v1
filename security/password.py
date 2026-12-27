@@ -6,10 +6,12 @@ ph = PasswordHasher()
 
 
 def hash_password(password: str) -> str:
+    """Hash motdpasse avec Argon2."""
     return ph.hash(password)
 
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
+    """Vérifie si le mot de passe en clair correspond au mot de passe haché."""
     try:
         ph.verify(hashed_password, plain_password)
         return True

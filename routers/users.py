@@ -1,14 +1,21 @@
-from fastapi import APIRouter, HTTPException, status, Depends
+from fastapi import APIRouter, status, Depends
+from sqlalchemy.orm import Session
+from database import get_db
 from services.user_service import verifier_email, creer_utilisateur
 from schemas.user_schema import UserCreate, UserResponse
 from security.dependencies import get_current_user
+from exceptions.user_exceptions import EmailAlreadyExistsError, InvalidEmailError
 
 router = APIRouter(prefix="/users", tags=["Users"])
 
 @router.get("/verifier-email")
-def verifier_disponibilite_email(email: str):
+def verifier_disponibilite_email(email: str, db: Session = Depends(get_db)):
     """Vérifie si un email est disponible pour l'inscription."""
-    est_disponible = verifier_email(email)
+    try:
+        verifier_email(db, email)
+        est_disponible = True
+    except (EmailAlreadyExistsError, InvalidEmailError):
+        est_disponible = False
     return {
         "email": email,
         "disponible": est_disponible
@@ -16,13 +23,9 @@ def verifier_disponibilite_email(email: str):
 
 
 @router.post("/", status_code=status.HTTP_201_CREATED, response_model=UserResponse)
-def enregister(user: UserCreate):
+def enregister(user: UserCreate, db: Session = Depends(get_db)):
     """Crée un nouvel utilisateur."""
-    try:
-        utilisateur = creer_utilisateur(user)
-        return utilisateur
-    except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(e))
+    return creer_utilisateur(db, user)
 
 @router.get("/me", response_model=UserResponse)
 def mon_profil(utilisateur = Depends(get_current_user)):

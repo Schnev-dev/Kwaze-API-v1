@@ -62,15 +62,22 @@ def get_current_user(
     return utilisateur
 
 
-def get_current_user_incomplete_ok(
+def get_current_user_for_profile_completion(
     credentials: HTTPAuthorizationCredentials | None = Depends(security),
     db: Session = Depends(get_db),
 ):
-    """Comme get_current_user mais autorise les profils incomplets.
+    """Dépendance dédiée à la finalisation de profil.
 
-    Réservé à la route de finalisation de profil.
+    N'accepte que les tokens avec scope "profile:incomplete".
     """
-    utilisateur, _ = _get_user_from_token(credentials, db)
+    utilisateur, payload = _get_user_from_token(credentials, db)
+
+    if payload.get("scope") != "profile:incomplete":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Ce token ne permet que la finalisation du profil",
+        )
+
     return utilisateur
 
 def require_admin(utilisateur = Depends(get_current_user)):

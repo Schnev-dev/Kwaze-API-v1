@@ -1,4 +1,4 @@
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 
 class UserCreate(BaseModel):
@@ -9,6 +9,8 @@ class UserCreate(BaseModel):
     bio: str | None = Field(default=None, examples=["J'aime voyager"])
 
 class UserResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     name: str
     email: EmailStr
     age: int | None = None

@@ -3,7 +3,10 @@ from sqlalchemy.orm import Session
 from database import get_db
 from services.user_service import verifier_email, creer_utilisateur
 from schemas.user_schema import UserCreate, UserResponse, CompleteProfile
-from security.dependencies import get_current_user, get_current_user_incomplete_ok
+from security.dependencies import (
+    get_current_user,
+    get_current_user_for_profile_completion,
+)
 from security.jwt import creer_access_token
 from exceptions.user_exceptions import EmailAlreadyExistsError, InvalidEmailError
 
@@ -37,7 +40,7 @@ def mon_profil(utilisateur = Depends(get_current_user)):
 @router.post("/me/complete-profile")
 def completer_profil(
     data: CompleteProfile,
-    utilisateur=Depends(get_current_user_incomplete_ok),
+    utilisateur=Depends(get_current_user_for_profile_completion),
     db: Session = Depends(get_db),
 ):
     """Finalise le profil (âge, bio) — requis pour les comptes OAuth.

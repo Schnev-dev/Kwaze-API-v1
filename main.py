@@ -4,6 +4,7 @@ from exceptions.handlers import register_exception_handlers
 from routers.users import router as users_router
 from routers.auth import router as auth_router
 from routers.admin import router as admin_router
+from routers.oauth import router as oauth_router
 
 import os
 
@@ -65,3 +66,4 @@ register_exception_handlers(app)
 app.include_router(users_router)
 app.include_router(auth_router)
 app.include_router(admin_router)
+app.include_router(oauth_router)

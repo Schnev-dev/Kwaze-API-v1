@@ -24,3 +24,4 @@ class UserLogin(BaseModel):
 class TokenResponse(BaseModel):
     access_token: str
     token_type: str = "bearer"
+    compte_cree: bool | None = None

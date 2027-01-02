@@ -2,20 +2,24 @@ from logging.config import fileConfig
 
 from sqlalchemy import engine_from_config
 from sqlalchemy import pool
+from sqlalchemy import create_engine
 
-from database import Base, engine, DATABASE_URL
+from database import Base, DATABASE_URL
 from models.user import User
 from models.auth_identity import AuthIdentity
 
 from alembic import context
+import os
+from dotenv import load_dotenv
+from sqlalchemy import make_url
 
+load_dotenv()
 
 
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
 config = context.config
-config.set_main_option("sqlalchemy.url", str(DATABASE_URL))
 
 # Interpret the config file for Python logging.
 # This line sets up loggers basically.
@@ -34,6 +38,43 @@ target_metadata = Base.metadata
 # ... etc.
 
 
+def get_database_url() -> str:
+    arguments = context.get_x_argument(
+        as_dictionary=True
+    )
+
+    environment = arguments.get("env", "dev")
+
+    if environment == "test":
+        database_url = os.getenv("TEST_DATABASE_URL")
+
+        if not database_url:
+            raise RuntimeError(
+                "TEST_DATABASE_URL is required"
+            )
+
+        url = make_url(database_url)
+
+        if url.database != "kwazeapi_test_db":
+            raise RuntimeError(
+                "Unsafe test database"
+            )
+
+        return database_url
+
+    if environment == "dev":
+        database_url = os.getenv("DATABASE_URL") or DATABASE_URL.render_as_string(hide_password=False)
+
+        if not database_url:
+            raise RuntimeError(
+                "DATABASE_URL is required"
+            )
+
+        return database_url
+
+    raise RuntimeError("Unknown environment")
+
+
 def run_migrations_offline() -> None:
     """Run migrations in 'offline' mode.
 
@@ -46,7 +87,7 @@ def run_migrations_offline() -> None:
     script output.
 
     """
-    url = config.get_main_option("sqlalchemy.url")
+    url = get_database_url()
     context.configure(
         url=url,
         target_metadata=target_metadata,
@@ -65,7 +106,9 @@ def run_migrations_online() -> None:
 
     """
     
-    with engine.connect() as connection:
+    migration_engine = create_engine(get_database_url())
+
+    with migration_engine.connect() as connection:
         context.configure(
             connection=connection,
             target_metadata=target_metadata,

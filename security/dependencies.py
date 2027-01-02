@@ -40,9 +40,9 @@ def get_current_user(
 
     return utilisateur
 
-def require_admin(utilisateur: dict = Depends(get_current_user)):
+def require_admin(utilisateur = Depends(get_current_user)):
     """Vérifie si l'utilisateur est un administrateur."""
-    if utilisateur.get("role") != "admin":
+    if utilisateur.role != "admin":
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Accès refusé: privilèges d'administrateur requis",

@@ -27,4 +27,4 @@ Thumbs.db
 # Temporary files
 nul
 users.json
-test_connection.py
+/test_connection.py

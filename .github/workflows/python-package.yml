@@ -71,4 +71,4 @@ jobs:
         python -m alembic -x env=test upgrade head
     - name: Test with pytest
       run: |
-        pytest
+        python -m pytest

@@ -65,7 +65,8 @@ async def google_callback(request: Request, db: Session = Depends(get_db)):
 
     utilisateur, compte_cree = traiter_login_google(db, claims)
 
-    access_token = creer_access_token(utilisateur.email)
+    scope = "profile:incomplete" if utilisateur.age is None else "full"
+    access_token = creer_access_token(utilisateur.email, scope=scope)
 
     return {
         "access_token": access_token,

@@ -3,7 +3,8 @@ from sqlalchemy.orm import Session
 from database import get_db
 from services.user_service import verifier_email, creer_utilisateur
 from schemas.user_schema import UserCreate, UserResponse, CompleteProfile
-from security.dependencies import get_current_user
+from security.dependencies import get_current_user, get_current_user_incomplete_ok
+from security.jwt import creer_access_token
 from exceptions.user_exceptions import EmailAlreadyExistsError, InvalidEmailError
 
 router = APIRouter(prefix="/users", tags=["Users"])
@@ -33,15 +34,25 @@ def mon_profil(utilisateur = Depends(get_current_user)):
     return utilisateur
 
 
-@router.post("/me/complete-profile", response_model=UserResponse)
+@router.post("/me/complete-profile")
 def completer_profil(
     data: CompleteProfile,
-    utilisateur=Depends(get_current_user),
+    utilisateur=Depends(get_current_user_incomplete_ok),
     db: Session = Depends(get_db),
 ):
-    """Finalise le profil (âge, bio) — requis pour les comptes OAuth."""
+    """Finalise le profil (âge, bio) — requis pour les comptes OAuth.
+
+    Retourne un nouveau JWT à portée complète.
+    """
     utilisateur.age = data.age
     if data.bio is not None:
         utilisateur.bio = data.bio
     db.commit()
-    return utilisateur
+
+    access_token = creer_access_token(utilisateur.email, scope="full")
+
+    return {
+        "access_token": access_token,
+        "token_type": "bearer",
+        "user": UserResponse.model_validate(utilisateur),
+    }

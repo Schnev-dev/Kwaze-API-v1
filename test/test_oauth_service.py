@@ -114,3 +114,15 @@ def test_jwt_pour_utilisateur_oauth(db_session):
 
     assert payload is not None
     assert payload["sub"] == user.email
+    assert payload["scope"] == "full"
+
+
+def test_jwt_scope_incomplete(db_session):
+    claims = _claims()
+    user, _ = traiter_login_google(db_session, claims)
+
+    token = creer_access_token(user.email, scope="profile:incomplete")
+    payload = verifier_access_token(token)
+
+    assert payload is not None
+    assert payload["scope"] == "profile:incomplete"

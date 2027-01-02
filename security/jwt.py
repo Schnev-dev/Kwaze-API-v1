@@ -13,13 +13,15 @@ if not SECRET_KEY:
     raise RuntimeError("SECRET_KEY manquante dans les variables d'environnement")
 
 
-def creer_access_token(email: str) -> str:
+def creer_access_token(email: str, scope: str = "full") -> str:
     """
     Crée un access token JWT pour l'utilisateur.
+    scope="profile:incomplete" limite l'accès à la finalisation du profil.
     """
     expiration = datetime.now(timezone.utc) + timedelta(minutes=30)
     payload = {
         "sub": email,
+        "scope": scope,
         "exp": expiration,
     }
     return jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM)

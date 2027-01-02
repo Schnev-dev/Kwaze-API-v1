@@ -3,7 +3,7 @@ from uuid import uuid4
 import pytest
 from pydantic import ValidationError
 
-from models.auth_identity import AuthIdentity
+from exceptions.user_exceptions import AccountLinkingRequiredError
 from models.user import User
 from repositories.auth_identity_repository import chercher_identite
 from schemas.oauth import GoogleClaims
@@ -32,6 +32,8 @@ def test_login_google_cree_utilisateur(db_session):
     assert user.email == claims.email
     assert user.password_hash is None
     assert user.role == "user"
+    # Âge non fourni par Google : profil incomplet à finaliser
+    assert user.age is None
 
     identite = chercher_identite(db_session, claims.iss, claims.sub)
     assert identite is not None
@@ -49,7 +51,8 @@ def test_login_google_identite_connue(db_session):
     assert user2.id == user1.id
 
 
-def test_login_google_lie_compte_existant(db_session):
+def test_login_google_email_existant_exige_liaison(db_session):
+    """Un email déjà pris ne doit PAS être lié automatiquement."""
     email = f"existant-{uuid4().hex[:8]}@example.com"
     user_local = User(
         name="Local User",
@@ -62,20 +65,28 @@ def test_login_google_lie_compte_existant(db_session):
     db_session.flush()
 
     claims = _claims(email=email)
-    user, compte_cree = traiter_login_google(db_session, claims)
 
-    assert compte_cree is False
-    assert user.id == user_local.id
-    assert user.password_hash == "hash-existant"
+    with pytest.raises(AccountLinkingRequiredError):
+        traiter_login_google(db_session, claims)
 
-    identite = chercher_identite(db_session, claims.iss, claims.sub)
-    assert identite is not None
-    assert identite.user_id == user_local.id
+    # Aucune identité ne doit avoir été créée
+    db_session.rollback()
+    assert chercher_identite(db_session, claims.iss, claims.sub) is None
 
 
-def test_login_google_rejoue_apres_liaison(db_session):
-    email = f"lie-{uuid4().hex[:8]}@example.com"
-    claims = _claims(email=email)
+def test_login_google_autre_compte_google_meme_email(db_session):
+    """Un second compte Google avec un email déjà pris est aussi refusé."""
+    claims1 = _claims()
+    traiter_login_google(db_session, claims1)
+
+    claims2 = _claims(email=claims1.email, sub=f"sub-{uuid4().hex[:8]}")
+
+    with pytest.raises(AccountLinkingRequiredError):
+        traiter_login_google(db_session, claims2)
+
+
+def test_login_google_rejoue_apres_creation(db_session):
+    claims = _claims()
 
     user1, _ = traiter_login_google(db_session, claims)
     user2, compte_cree = traiter_login_google(db_session, claims)

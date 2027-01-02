@@ -2,7 +2,7 @@ from fastapi import APIRouter, status, Depends
 from sqlalchemy.orm import Session
 from database import get_db
 from services.user_service import verifier_email, creer_utilisateur
-from schemas.user_schema import UserCreate, UserResponse
+from schemas.user_schema import UserCreate, UserResponse, CompleteProfile
 from security.dependencies import get_current_user
 from exceptions.user_exceptions import EmailAlreadyExistsError, InvalidEmailError
 
@@ -30,4 +30,18 @@ def enregister(user: UserCreate, db: Session = Depends(get_db)):
 @router.get("/me", response_model=UserResponse)
 def mon_profil(utilisateur = Depends(get_current_user)):
     """Récupère les informations du profil de l'utilisateur connecté."""
+    return utilisateur
+
+
+@router.post("/me/complete-profile", response_model=UserResponse)
+def completer_profil(
+    data: CompleteProfile,
+    utilisateur=Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Finalise le profil (âge, bio) — requis pour les comptes OAuth."""
+    utilisateur.age = data.age
+    if data.bio is not None:
+        utilisateur.bio = data.bio
+    db.commit()
     return utilisateur

@@ -16,3 +16,8 @@ class EmailAlreadyExistsError(KwazeException):
 class InvalidEmailError(KwazeException):
     code = "INVALID_EMAIL"
     status_code = 422
+
+
+class AccountLinkingRequiredError(KwazeException):
+    code = "ACCOUNT_LINKING_REQUIRED"
+    status_code = 409

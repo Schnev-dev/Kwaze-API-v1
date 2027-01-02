@@ -3,8 +3,9 @@ from logging.config import fileConfig
 from sqlalchemy import engine_from_config
 from sqlalchemy import pool
 from sqlalchemy import create_engine
+from sqlalchemy import text
 
-from database import Base, DATABASE_URL
+from database import Base
 from models.user import User
 from models.auth_identity import AuthIdentity
 
@@ -63,7 +64,7 @@ def get_database_url() -> str:
         return database_url
 
     if environment == "dev":
-        database_url = os.getenv("DATABASE_URL") or DATABASE_URL.render_as_string(hide_password=False)
+        database_url = os.getenv("DATABASE_URL")
 
         if not database_url:
             raise RuntimeError(
@@ -108,7 +109,18 @@ def run_migrations_online() -> None:
     
     migration_engine = create_engine(get_database_url())
 
-    with migration_engine.connect() as connection:
+    with migration_engine.begin() as connection:
+        environment = context.get_x_argument(
+            as_dictionary=True
+        ).get("env", "dev")
+
+        if environment == "test":
+            actual_db = connection.scalar(
+                text("SELECT current_database()")
+            )
+            if actual_db != "kwazeapi_test_db":
+                raise RuntimeError("Unsafe migration database")
+
         context.configure(
             connection=connection,
             target_metadata=target_metadata,

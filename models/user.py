@@ -26,7 +26,7 @@ class User(Base):
         String(255), unique=True, nullable=False
     )
 
-    age: Mapped[int] = mapped_column(Integer, nullable=False)
+    age: Mapped[int | None] = mapped_column(Integer, nullable=True)
 
     bio: Mapped[str | None] = mapped_column(String(500), nullable=True)
 

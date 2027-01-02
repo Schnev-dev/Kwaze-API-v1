@@ -11,9 +11,14 @@ class UserCreate(BaseModel):
 class UserResponse(BaseModel):
     name: str
     email: EmailStr
-    age: int
+    age: int | None = None
     bio: str | None = None
     role: str
+
+
+class CompleteProfile(BaseModel):
+    age: int = Field(ge=18)
+    bio: str | None = Field(default=None, max_length=500)
 
 
 class UserLogin(BaseModel):
